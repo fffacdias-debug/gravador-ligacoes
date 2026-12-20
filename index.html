@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gravador de ligações</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6670,#9aa8b1);--panel:light-dark(#e3ecf0,#1a2730);--red:#e3120b;--slate:#2e6f8e;--line:light-dark(#cfd9de,#2a3a44)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:8px 0 6px}
+h2{font-size:20px;margin:32px 0 10px}
+p{margin:0 0 10px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:3px}
+.lead{color:var(--mute)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:20px 0}
+.mode{border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:transparent;color:inherit;text-align:left;font:inherit}
+.mode b{display:block}
+.mode span{color:var(--mute);font-size:14px}
+.mode[aria-pressed=true]{border-color:var(--slate);background:var(--panel)}
+.stage{background:var(--panel);border-radius:16px;padding:28px 16px;text-align:center}
+#rec{width:132px;height:132px;border-radius:50%;border:0;background:var(--red);color:#fff;font:700 18px Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 0 rgba(227,18,11,.5)}
+#rec.on{animation:pulse 1.4s infinite;background:#111}
+@keyframes pulse{70%{box-shadow:0 0 0 22px rgba(227,18,11,0)}100%{box-shadow:0 0 0 0 rgba(227,18,11,0)}}
+#time{font:700 40px/1 Inter,sans-serif;margin:18px 0 6px;font-variant-numeric:tabular-nums}
+#meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;max-width:320px;margin:10px auto}
+#meter i{display:block;height:100%;width:0;background:var(--slate)}
+#status{color:var(--mute);font-size:14px;min-height:1.5em}
+label{display:block;font-weight:600;margin:16px 0 6px;text-align:left}
+input[type=text]{width:100%;font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.list{list-style:none;padding:0;margin:0}
+.list li{border-top:1px solid var(--line);padding:14px 0}
+.list audio{width:100%;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--slate);background:var(--slate);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--red);padding-left:12px;margin-top:24px}
+ol{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<span class="tab">Gravador</span>
+<h1>Gravar ligação</h1>
+<p class="lead">Escolha como a chamada está acontecendo e aperte o botão. Ao terminar, salve no Google Drive.</p>
+
+<div class="modes" role="group" aria-label="Modo de gravação">
+  <button class="mode" id="m-pc" aria-pressed="true"><b>WhatsApp no computador</b><span>Grava os dois lados: áudio do sistema + seu microfone</span></button>
+  <button class="mode" id="m-mic" aria-pressed="false"><b>Viva-voz / outro aparelho</b><span>Ligação normal ou WhatsApp no celular, no viva-voz</span></button>
+</div>
+
+<div class="stage">
+  <button id="rec" aria-live="polite">Gravar</button>
+  <div id="time">00:00</div>
+  <div id="meter"><i></i></div>
+  <div id="status">Pronto para gravar</div>
+  <label for="nome">Nome da gravação</label>
+  <input type="text" id="nome" placeholder="Ex.: Entrevista candidato – vaga BP">
+</div>
+
+<h2>Gravações desta sessão</h2>
+<ul class="list" id="list"><li id="empty" style="color:var(--mute)">Nenhuma gravação ainda.</li></ul>
+
+<h2>Como salvar no seu Google Drive</h2>
+<ol>
+  <li><b>Celular ou Windows/Mac:</b> toque em <b>Enviar ao Drive</b> e escolha <b>Drive</b> no menu de compartilhar.</li>
+  <li><b>Computador com Google Drive para desktop:</b> toque em <b>Baixar</b> e salve na pasta “Google Drive” (sincroniza sozinho).</li>
+  <li><b>Qualquer aparelho:</b> baixe e use <b>Abrir o Drive</b> para enviar pelo site.</li>
+</ol>
+
+<p class="note">No modo computador, o navegador pede para compartilhar uma tela ou aba: escolha <b>Tela inteira</b> e marque <b>“Compartilhar áudio do sistema”</b> (Windows/Chrome), ou a aba do WhatsApp Web com <b>“Compartilhar áudio da aba”</b>. As gravações ficam só neste navegador até você salvar: fechar a página apaga as que não foram salvas. Avise a outra pessoa de que a ligação está sendo gravada.</p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let mode='pc',rec=null,streams=[],ctx=null,t0=0,tick=null,raf=null,chunks=[];
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+const setMode=m=>{mode=m;$('m-pc').setAttribute('aria-pressed',m==='pc');$('m-mic').setAttribute('aria-pressed',m==='mic')};
+$('m-pc').onclick=()=>!rec&&setMode('pc');
+$('m-mic').onclick=()=>!rec&&setMode('mic');
+if(!navigator.mediaDevices?.getDisplayMedia)setMode('mic');
+
+const pickType=()=>['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>window.MediaRecorder?.isTypeSupported?.(t))||'';
+
+async function start(){
+  if(!navigator.mediaDevices?.getUserMedia){$('status').textContent='Este navegador não permite gravar. Use o Chrome, Edge ou Safari atualizado.';return}
+  try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const dest=ctx.createMediaStreamDestination(),an=ctx.createAnalyser();an.fftSize=512;
+    const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:mode==='pc',noiseSuppression:true}});
+    streams.push(mic);
+    const ms=ctx.createMediaStreamSource(mic);ms.connect(dest);ms.connect(an);
+    if(mode==='pc'){
+      $('status').textContent='Escolha a tela/aba e ative o compartilhamento de áudio…';
+      const sys=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+      streams.push(sys);
+      if(!sys.getAudioTracks().length){stopAll();$('status').textContent='Sem áudio do sistema. Tente de novo e marque “Compartilhar áudio”.';return}
+      sys.getVideoTracks().forEach(t=>t.onended=()=>rec&&stop());
+      const ss=ctx.createMediaStreamSource(new MediaStream(sys.getAudioTracks()));ss.connect(dest);ss.connect(an);
+    }
+    const type=pickType();chunks=[];
+    rec=new MediaRecorder(dest.stream,type?{mimeType:type}:{});
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    rec.onstop=save;
+    rec.start(1000);
+    t0=Date.now();$('time').textContent='00:00';
+    tick=setInterval(()=>$('time').textContent=fmt((Date.now()-t0)/1000),500);
+    const buf=new Uint8Array(an.frequencyBinCount);
+    const loop=()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));$('meter').firstChild.style.width=Math.min(100,m*1.6)+'%';raf=requestAnimationFrame(loop)};loop();
+    $('rec').classList.add('on');$('rec').textContent='Parar';$('status').textContent='Gravando…';
+  }catch(e){stopAll();$('status').textContent=e.name==='NotAllowedError'?'Permissão negada. Libere o microfone/compartilhamento e tente de novo.':'Não foi possível iniciar: '+e.message}
+}
+function stopAll(){streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];clearInterval(tick);cancelAnimationFrame(raf);ctx?.close();ctx=null;$('meter').firstChild.style.width='0';$('rec').classList.remove('on');$('rec').textContent='Gravar'}
+function stop(){const r=rec;rec=null;r.stop();stopAll();$('status').textContent='Gravação finalizada. Salve no Drive abaixo.'}
+$('rec').onclick=()=>rec?stop():start();
+
+function save(){
+  const type=chunks[0]?.type||'audio/webm',ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+  const blob=new Blob(chunks,{type}),d=new Date(),p=n=>String(n).padStart(2,'0');
+  const stamp=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`;
+  const base=($('nome').value.trim()||'Ligacao').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'Ligacao';
+  const name=`${base} ${stamp}.${ext}`,url=URL.createObjectURL(blob),dur=fmt((Date.now()-t0)/1000);
+  $('empty')?.remove();
+  const li=document.createElement('li');
+  const b=document.createElement('b');b.textContent=name;
+  const s=document.createElement('div');s.style.cssText='color:var(--mute);font-size:14px';s.textContent=`${dur} · ${(blob.size/1048576).toFixed(1)} MB`;
+  const au=document.createElement('audio');au.controls=true;au.src=url;
+  const row=document.createElement('div');row.className='row';
+  const share=document.createElement('button');share.className='btn';share.textContent='Enviar ao Drive';
+  const dl=document.createElement('a');dl.className='btn ghost';dl.href=url;dl.download=name;dl.textContent='Baixar';
+  const dr=document.createElement('a');dr.className='btn ghost';dr.href='https://drive.google.com/drive/my-drive';dr.target='_blank';dr.rel='noopener';dr.textContent='Abrir o Drive';
+  share.onclick=async()=>{
+    const file=new File([blob],name,{type});
+    if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){}}
+    else{dl.click();$('status').textContent='Este aparelho não tem menu de compartilhar: o arquivo foi baixado. Envie pelo Drive.'}
+  };
+  row.append(share,dl,dr);li.append(b,s,au,row);$('list').prepend(li);
+  $('nome').value='';
+}
+addEventListener('beforeunload',e=>{if(rec){e.preventDefault();e.returnValue=''}});
+}
+</script>
+</body>
+</html>
